@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scoundrel — Solo Card Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- HUD Section -->
+        <header class="hud">
+            <div class="hud-section health-section">
+                <label for="health-bar" class="hud-label">Health</label>
+                <div class="health-bar-container">
+                    <div id="health-bar" class="health-bar" role="progressbar" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20"></div>
+                </div>
+                <span id="health-value" class="hud-value">20/20</span>
+            </div>
+
+            <div class="hud-section weapon-section">
+                <label class="hud-label">Weapon</label>
+                <div class="weapon-panel">
+                    <span id="weapon-value" class="weapon-value">—</span>
+                    <span id="weapon-last-defeated" class="weapon-last-defeated">—</span>
+                </div>
+            </div>
+
+            <div class="hud-section turn-section">
+                <label class="hud-label">Turn</label>
+                <span id="turn-counter" class="hud-value">1</span>
+            </div>
+
+            <div class="hud-section deck-section">
+                <label class="hud-label">Deck</label>
+                <span id="deck-count" class="hud-value">44</span>
+            </div>
+
+            <div class="hud-section avoid-section">
+                <button id="avoid-btn" class="btn btn-avoid" aria-label="Avoid this room">Avoid</button>
+                <span id="avoid-indicator" class="avoid-indicator" title="Cannot avoid twice in a row">✓</span>
+            </div>
+
+            <button id="menu-toggle-btn" class="btn-menu-toggle" aria-label="Toggle menu" aria-expanded="false">⋮</button>
+        </header>
+
+        <!-- Main Game Area -->
+        <main class="game-area">
+            <!-- Room Section -->
+            <section class="room-section" aria-label="Current room with cards">
+                <h2 class="sr-only">Room Cards</h2>
+                <div id="room-grid" class="room-grid">
+                    <!-- Cards will be inserted here dynamically -->
+                </div>
+                <p class="room-instruction" id="room-instruction">Select 3 cards to resolve, or avoid this room</p>
+            </section>
+
+            <!-- Action Log Section -->
+            <aside class="log-section">
+                <h2 class="log-title">Action Log</h2>
+                <div id="action-log" class="action-log" role="log" aria-live="polite" aria-label="Game action log">
+                    <!-- Game events will be logged here -->
+                </div>
+            </aside>
+        </main>
+
+        <!-- Controls Section -->
+        <footer class="controls" id="controls-section">
+            <button id="new-game-btn" class="btn btn-primary">New Game</button>
+            <button id="restart-btn" class="btn btn-secondary">Restart</button>
+            <button id="help-btn" class="btn btn-secondary">How to Play</button>
+        </footer>
+    </div>
+
+    <!-- Help/Rules Modal -->
+    <dialog id="help-modal" class="modal">
+        <div class="modal-content">
+            <button id="close-help-btn" class="modal-close" aria-label="Close help dialog">&times;</button>
+            <h2>How to Play</h2>
+            
+            <details>
+                <summary><strong>Goal</strong></summary>
+                <p>Clear all 44 cards from the dungeon. Your score is your remaining health if you win, or negative if you lose.</p>
+            </details>
+
+            <details>
+                <summary><strong>Each Turn</strong></summary>
+                <p>Draw cards until 4 are visible. Then choose:</p>
+                <ul>
+                    <li><strong>Avoid:</strong> Return all 4 cards to the bottom of the deck. Cannot avoid twice in a row.</li>
+                    <li><strong>Face:</strong> Resolve 3 cards of your choice. The 4th carries to your next turn.</li>
+                </ul>
+            </details>
+
+            <details>
+                <summary><strong>Monsters (♣♠)</strong></summary>
+                <ul>
+                    <li><strong>No weapon:</strong> Take damage equal to monster value</li>
+                    <li><strong>With weapon:</strong> Damage = monster value − weapon value (min 0)</li>
+                    <li><strong>Defeated monsters stack on your weapon</strong></li>
+                    <li><strong>Non-increasing rule:</strong> Can only use weapon against monsters ≤ last defeated value</li>
+                </ul>
+                <p><em>Example:</em> Defeat ♣5 with ♦5. Now can only use ♦5 against ♣5 or lower.</p>
+            </details>
+
+            <details>
+                <summary><strong>Weapons (♦)</strong></summary>
+                <p>Equip immediately. Your old weapon and stacked monsters are discarded.</p>
+            </details>
+
+            <details>
+                <summary><strong>Potions (♥)</strong></summary>
+                <p>Heal by card value (capped at 20). Only 1 potion per turn—extras are discarded.</p>
+            </details>
+
+            <div class="modal-buttons">
+                <button id="close-help-footer-btn" class="btn btn-primary">Close</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Game Over Modal -->
+    <dialog id="game-over-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="game-over-title">You Win!</h2>
+            <p id="game-over-message"></p>
+            <p id="game-over-score" class="final-score"></p>
+            <div class="modal-buttons">
+                <button id="play-again-btn" class="btn btn-primary">Play Again</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Scripts -->
+    <script src="deck.js"></script>
+    <script src="renderer.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
